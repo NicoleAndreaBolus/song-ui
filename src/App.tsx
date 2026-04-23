@@ -71,11 +71,11 @@ const Player: React.FC<{
   song: Song | null;
   loading: boolean;
 }> = ({ song, loading }) => {
-  const theme = useTheme();
   const [liked, setLiked] = useState<boolean | null>(null); // null=nothing, true=liked, false=disliked
   const [likeCount, setLikeCount] = useState(12000);
   const [subscribed, setSubscribed] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showMore, setShowMore] = useState(false);
 
   const handleLike = () => {
     if (liked === true) {
@@ -313,21 +313,19 @@ const Player: React.FC<{
             </Box>
 
             <Box
+              onClick={() => setShowMore((s) => !s)}
               sx={{
                 bgcolor: "action.hover",
                 borderRadius: 3,
                 p: 1.5,
                 mt: 2,
-                "&:hover": { bgcolor: "action.selected", cursor: "pointer" },
+                cursor: "pointer",
+                "&:hover": { bgcolor: "action.selected" },
               }}
             >
               <Typography
                 variant="body2"
-                sx={{
-                  fontWeight: 600,
-                  display: "inline",
-                  color: "text.primary",
-                }}
+                sx={{ fontWeight: 600, color: "text.primary" }}
               >
                 102K views • 2 weeks ago
               </Typography>
@@ -337,9 +335,24 @@ const Player: React.FC<{
               >
                 Provided to YouTube by {song.artist}. Listen to "{song.title}"
                 now on all platforms.
-                <br />
-                <br />
-                Show more
+              </Typography>
+              {showMore && (
+                <Typography
+                  variant="body2"
+                  sx={{ mt: 1, color: "text.primary" }}
+                >
+                  Genre: {song.genre} • Album: {song.album}
+                  <br />
+                  Stream and download "{song.title}" by {song.artist} on all
+                  major platforms including Spotify, Apple Music, and YouTube
+                  Music.
+                </Typography>
+              )}
+              <Typography
+                variant="body2"
+                sx={{ mt: 1, fontWeight: 600, color: "text.primary" }}
+              >
+                {showMore ? "Show less" : "Show more"}
               </Typography>
             </Box>
           </Box>
