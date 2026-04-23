@@ -29,6 +29,10 @@ import ReplyOutlinedIcon from "@mui/icons-material/ReplyOutlined";
 import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import Brightness4Icon from "@mui/icons-material/Brightness4";
 import Brightness7Icon from "@mui/icons-material/Brightness7";
+import NotificationsIcon from "@mui/icons-material/Notifications";
+import ThumbUpIcon from "@mui/icons-material/ThumbUp";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import ThumbDownIcon from "@mui/icons-material/ThumbDown";
 
 interface Song {
   id: number;
@@ -57,7 +61,8 @@ const getYouTubeThumbnail = (url: string) => {
 
 const getYouTubeId = (url: string) => {
   if (!url) return "";
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+  const regExp =
+    /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
   const match = url.match(regExp);
   return match && match[2].length === 11 ? match[2] : "";
 };
@@ -67,6 +72,36 @@ const Player: React.FC<{
   loading: boolean;
 }> = ({ song, loading }) => {
   const theme = useTheme();
+  const [liked, setLiked] = useState<boolean | null>(null); // null=nothing, true=liked, false=disliked
+  const [likeCount, setLikeCount] = useState(12000);
+  const [subscribed, setSubscribed] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleLike = () => {
+    if (liked === true) {
+      setLiked(null);
+      setLikeCount((c) => c - 1);
+    } else {
+      setLiked(true);
+      if (liked === false) setLikeCount((c) => c + 2);
+      else setLikeCount((c) => c + 1);
+    }
+  };
+
+  const handleDislike = () => {
+    if (liked === false) {
+      setLiked(null);
+    } else {
+      setLiked(false);
+      if (liked === true) setLikeCount((c) => c - 1);
+    }
+  };
+
+  const handleShare = () => {
+    navigator.clipboard.writeText(song?.url || "");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   return (
     <Box sx={{ width: "100%" }}>
@@ -159,23 +194,34 @@ const Player: React.FC<{
                   </Typography>
                 </Box>
                 <Button
+                  onClick={() => setSubscribed((s) => !s)}
                   variant="contained"
                   sx={{
                     ml: 2,
-                    bgcolor:
-                      theme.palette.mode === "dark" ? "white" : "#0f0f0f",
-                    color: theme.palette.mode === "dark" ? "black" : "white",
+                    bgcolor: "action.hover",
+                    color: "text.primary",
                     borderRadius: "18px",
                     textTransform: "none",
                     fontWeight: 600,
                     px: 2,
+                    boxShadow: "none",
                     "&:hover": {
-                      bgcolor:
-                        theme.palette.mode === "dark" ? "#e5e5e5" : "#272727",
+                      bgcolor: "action.selected",
+                      boxShadow: "none",
                     },
                   }}
+                  startIcon={
+                    subscribed ? (
+                      <NotificationsIcon sx={{ fontSize: 18 }} />
+                    ) : null
+                  }
+                  endIcon={
+                    subscribed ? (
+                      <KeyboardArrowDownIcon sx={{ fontSize: 18 }} />
+                    ) : null
+                  }
                 >
-                  Subscribe
+                  {subscribed ? "Subscribed" : "Subscribe"}
                 </Button>
               </Box>
 
@@ -189,17 +235,28 @@ const Player: React.FC<{
                   }}
                 >
                   <Button
-                    startIcon={<ThumbUpOutlinedIcon />}
+                    onClick={handleLike}
+                    startIcon={
+                      liked === true ? (
+                        <ThumbUpIcon sx={{ fontSize: 18 }} />
+                      ) : (
+                        <ThumbUpOutlinedIcon sx={{ fontSize: 18 }} />
+                      )
+                    }
                     sx={{
                       color: "text.primary",
+                      bgcolor:
+                        liked === true ? "action.selected" : "transparent",
                       textTransform: "none",
-                      fontWeight: 500,
+                      fontWeight: liked === true ? 700 : 500,
                       px: 2,
                       borderRadius: "18px 0 0 18px",
                       "&:hover": { bgcolor: "action.selected" },
                     }}
                   >
-                    12K
+                    {likeCount >= 1000
+                      ? `${(likeCount / 1000).toFixed(1)}K`
+                      : likeCount}
                   </Button>
                   <Divider
                     orientation="vertical"
@@ -207,32 +264,41 @@ const Player: React.FC<{
                     sx={{ my: 1, borderColor: "divider" }}
                   />
                   <Button
+                    onClick={handleDislike}
                     sx={{
                       color: "text.primary",
-                      minWidth: "40px",
+                      bgcolor:
+                        liked === false ? "action.selected" : "transparent",
+                      minWidth: "44px",
                       px: 1,
                       borderRadius: "0 18px 18px 0",
                       "&:hover": { bgcolor: "action.selected" },
                     }}
                   >
-                    <ThumbDownOutlinedIcon />
+                    {liked === false ? (
+                      <ThumbDownIcon sx={{ fontSize: 18 }} />
+                    ) : (
+                      <ThumbDownOutlinedIcon sx={{ fontSize: 18 }} />
+                    )}
                   </Button>
                 </Box>
                 <Button
+                  onClick={handleShare}
                   startIcon={
                     <ReplyOutlinedIcon sx={{ transform: "scaleX(-1)" }} />
                   }
                   sx={{
-                    bgcolor: "action.hover",
-                    color: "text.primary",
+                    bgcolor: copied ? "#1a3a1a" : "action.hover",
+                    color: copied ? "#4caf50" : "text.primary",
                     textTransform: "none",
                     fontWeight: 500,
                     borderRadius: "18px",
                     px: 2,
                     "&:hover": { bgcolor: "action.selected" },
+                    transition: "all 0.2s",
                   }}
                 >
-                  Share
+                  {copied ? "Copied! ✓" : "Share"}
                 </Button>
                 <IconButton
                   sx={{
